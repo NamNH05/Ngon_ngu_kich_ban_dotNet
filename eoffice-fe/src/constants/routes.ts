@@ -1,0 +1,31 @@
+export const ROUTES = {
+  login: '/login',
+  forgotPassword: '/forgot-password',
+  resetPassword: '/reset-password',
+  dashboard: '/van-ban',
+  vanBan: '/van-ban',
+  kyNhay: '/ky-nhay',
+  duyet: '/duyet',
+  kyPhatHanh: '/ky-phat-hanh',
+  phatHanh: '/phat-hanh',
+  vanBanDaPhatHanh: '/van-ban-da-phat-hanh',
+  traCuu: '/tra-cuu',
+  danhMuc: '/danh-muc',
+  thongBao: '/thong-bao',
+  auditLogs: '/audit-logs',
+  quanTri: '/quan-tri',
+  orgNodes: '/org-nodes',
+  dictionaryItems: '/dictionary-items',
+  changeHistory: '/change-history',
+  profile: '/profile',
+  changePassword: '/change-password',
+  documentBooks: '/document-books',
+  fileStorage: '/file-storage',
+  adminUserDetail: '/admin/users/:id',
+  documentWorkflowActions: '/documents/:id/workflow-actions',
+  systemHealth: '/system-health',
+  documentDetail: '/documents/:id',
+} as const
+
+export type RoutePath = (typeof ROUTES)[keyof typeof ROUTES]
+

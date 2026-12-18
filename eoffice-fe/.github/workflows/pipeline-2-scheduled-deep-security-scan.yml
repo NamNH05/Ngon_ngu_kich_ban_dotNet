@@ -1,0 +1,94 @@
+name: "Pipeline 2: Scheduled Deep Security Scan (FE)"
+
+on:
+  schedule:
+    - cron: "30 18 * * *" # 01:30 ICT (UTC+7)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deep-security-scan:
+    name: Deep Security Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Checkout source
+        uses: actions/checkout@v4
+
+      - name: 2. Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: 3. Install dependencies
+        run: npm ci
+
+      - name: 4. Install Trivy CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y wget gnupg lsb-release
+          wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | \
+            gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
+          echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" | \
+            sudo tee /etc/apt/sources.list.d/trivy.list > /dev/null
+          sudo apt-get update
+          sudo apt-get install -y trivy
+          trivy --version
+
+      - name: 5. Full Trivy scan (filesystem)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p security-reports
+          trivy fs . \
+            --scanners vuln,misconfig,secret,license \
+            --format json \
+            --output security-reports/trivy-full.json \
+            --ignore-unfixed \
+            --exit-code 0
+
+      - name: 6. npm audit (SBOM-friendly JSON)
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm audit --json > security-reports/npm-audit.json || true
+
+      - name: 7. Generate SBOM (CycloneDX)
+        shell: bash
+        run: |
+          set -euo pipefail
+          trivy fs . \
+            --format cyclonedx \
+            --output security-reports/sbom-cyclonedx.json \
+            --exit-code 0
+
+      - name: 8. Upload report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fe-deep-security-reports-${{ github.run_id }}
+          path: security-reports/
+          if-no-files-found: warn
+
+      - name: 9. Fail if CRITICAL or CVSS >= 9
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          critical_count=$(jq '[.Results[]?.Vulnerabilities[]? | select(.Severity == "CRITICAL")] | length' security-reports/trivy-full.json)
+          cvss9_count=$(jq '[.Results[]?.Vulnerabilities[]? | .CVSS? // {} | to_entries[]? | .value.V3Score? | select(. >= 9)] | length' security-reports/trivy-full.json)
+
+          echo "Trivy CRITICAL count: ${critical_count}"
+          echo "Trivy CVSS >= 9 count: ${cvss9_count}"
+
+          if [ "${critical_count}" -gt 0 ] || [ "${cvss9_count}" -gt 0 ]; then
+            echo "[FAIL] Found CRITICAL vulnerabilities or CVSS >= 9"
+            exit 1
+          fi
+
+          echo "[PASS] No CRITICAL vulnerability and no CVSS >= 9 found in Trivy report."

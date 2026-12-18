@@ -1,0 +1,87 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+dist-ssr/
+build/
+*.tsbuildinfo
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Environment files (Chặn tuyệt đối tất cả các file chứa cấu hình/token thực, chỉ theo dõi file mẫu)
+.env
+.env.*
+!.env.example
+.env*.bak
+.env*.backup
+*.env.bak
+
+# IDE, Editors & AI Workspaces
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.cursor/
+.windsurf/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.swp
+*.sublime-project
+*.sublime-workspace
+.DS_Store
+Thumbs.db
+ehthumbs.db
+
+# Tooling Caches, Package Manager Caches & Temp files
+.cache/
+.npm/
+.yarn/cache/
+.eslintcache
+.stylelintcache
+.vite/
+.turbo/
+.vercel/
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+*.tmp
+*.temp
+*.bak
+*.backup
+*.old
+*.orig
+*.patch
+*.diff
+desktop.ini
+Desktop.ini
+
+# Security / Keystores & Private Keys (PKI)
+*.p12
+*.pfx
+*.keystore
+*.jks
+*.key
+*.pem
+*.cer
+*.crt
+
+# Local Scratch, HTTP Clients & Developer Drafts
+*.http
+*.rest
+api_schema.md
+API_DOCUMENTATION_FE.md
+frontend-staging-contract.md
+docs/luong.md
+docs/SO_DO_KIEN_TRUC_SPA_FRONTEND.md
+docs/THUC_NGHIEM_VAN_HANH_NGHIEP_VU_EOFFICE.md

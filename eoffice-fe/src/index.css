@@ -1,0 +1,96 @@
+/* Định nghĩa stylesheet nền tảng và biến màu RGB theo chuẩn Swiss Minimalism */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Khai báo biến màu dạng kênh RGB để hỗ trợ opacity modifier của Tailwind */
+:root {
+  --color-canvas: 250 250 250;
+  --color-surface: 244 244 242;
+  --color-surface-dim: 234 234 230;
+  --color-rule: 224 224 220;
+  --color-ink: 10 10 10;
+  --color-dim: 38 38 38;
+  --color-faint: 64 64 64;
+  --color-muted-icon: 140 140 140;
+  --color-brand: 0 71 171;
+  --color-brand-dim: 0 53 128;
+  --color-ok: 21 128 61;
+  --color-ok-dim: 22 101 52;
+  --color-warn: 146 64 14;
+  --color-bad: 185 28 28;
+}
+
+/* Đặt kích thước chữ gốc 18px để phóng to hài hòa toàn bộ chữ và khoảng cách theo rem */
+html {
+  font-size: 18px;
+}
+
+/* Thiết lập nền sáng, phông chữ hệ thống và cho phép cuộn tự nhiên */
+html,
+body,
+#root {
+  min-height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: rgb(var(--color-canvas));
+  color: rgb(var(--color-ink));
+  font-family: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+/* Hiển thị viền focus rõ ràng cho điều hướng bàn phím */
+*:focus-visible {
+  outline: 2px solid rgb(var(--color-brand));
+  outline-offset: 2px;
+}
+
+/* Thanh cuộn mảnh tối giản phù hợp nền sáng */
+* {
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--color-rule)) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--color-rule));
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--color-muted-icon));
+}
+
+/* Canh thẳng cột số liệu trong bảng và thẻ thống kê */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0.85;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: pageFadeIn 0.12s ease-out forwards;
+  will-change: opacity, transform;
+}

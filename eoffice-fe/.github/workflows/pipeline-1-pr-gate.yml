@@ -1,0 +1,99 @@
+name: "Pipeline 1: PR Gate (FE)"
+
+on:
+  pull_request:
+    branches:
+      - dev
+    types:
+      - opened
+      - synchronize
+      - reopened
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: pr-fe-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-gate:
+    name: "PR Gate - Security & Code Review"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 2. Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: 3. Install dependencies
+        run: npm ci
+
+      - name: 4. npm audit (fail on HIGH/CRITICAL)
+        run: npm audit --audit-level=high
+
+      - name: 5. Lint (ESLint)
+        run: npm run lint
+
+      - name: 6. Build (Type-check + Vite build)
+        run: npm run build
+
+      - name: 7. Secret Scan (TruffleHog)
+        uses: trufflesecurity/trufflehog@main
+        continue-on-error: true
+        with:
+          extra_args: --results=verified,unknown
+
+      - name: 8. SonarCloud Scan
+        uses: SonarSource/sonarcloud-github-action@master
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+      - name: 9. Checkout repo eoffice-ai-review
+        uses: actions/checkout@v4
+        with:
+          repository: "luannv07/eoffice-ai-review"
+          path: "eoffice-ai-review"
+          token: ${{ secrets.GH_PAT }}
+
+      - name: 10. Install AI Reviewer dependencies
+        run: npm --prefix eoffice-ai-review install
+
+      - name: 11. AI Code Review (Groq/OpenRouter/Gemini/17WTF)
+        run: |
+          node \
+            -r ./eoffice-ai-review/node_modules/ts-node/register \
+            ./eoffice-ai-review/ai_service.ts
+        env:
+          GROQ_API_KEYS: ${{ secrets.GROQ_API_KEYS }}
+          GROQ_MODELS: ${{ secrets.GROQ_MODELS }}
+          OPENROUTER_API_KEYS: ${{ secrets.OPENROUTER_API_KEYS }}
+          OPENROUTER_MODELS: ${{ secrets.OPENROUTER_MODELS }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
+          GEMINI_MODELS: ${{ secrets.GEMINI_MODELS }}
+          SEVEN_TEEN_WTF_API_KEYS: ${{ secrets.SEVEN_TEEN_WTF_API_KEYS }}
+          SEVEN_TEEN_WTF_MODELS: ${{ secrets.SEVEN_TEEN_WTF_MODELS }}
+          HY3_API_KEYS: ${{ secrets.HY3_API_KEYS }}
+          HY3_MODELS: ${{ secrets.HY3_MODELS }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO_OWNER: ${{ github.repository_owner }}
+          REPO_NAME: ${{ github.event.repository.name }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          GITHUB_EVENT_ACTION: ${{ github.event.action }}
+          GITHUB_BOT_LOGIN: github-actions[bot]
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 12. Finish
+        if: always()
+        run: |
+          echo "[DONE] Pipeline 1 (PR Gate FE) finished."

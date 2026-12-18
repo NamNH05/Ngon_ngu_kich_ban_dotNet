@@ -1,0 +1,93 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: eoffice-dotnet-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-eoffice}
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - eoffice_dotnet_pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d
+      - ./backups:/backups
+    networks:
+      - eoffice-dotnet-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres} -d ${DB_NAME:-eoffice}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  db-backup:
+    image: postgres:16-alpine
+    container_name: eoffice-dotnet-db-backup
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGPORT: 5432
+      PGDATABASE: ${DB_NAME:-eoffice}
+      PGUSER: ${DB_USERNAME:-postgres}
+      PGPASSWORD: ${DB_PASSWORD:-postgres}
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-21600}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+    volumes:
+      - ./backups:/backups
+    networks:
+      - eoffice-dotnet-net
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        echo "[db-backup] Started automatic PostgreSQL backup service..."
+        while true; do
+          TS=$$(date +"%Y%m%d_%H%M%S")
+          FILE="/backups/eoffice_$${TS}.sql.gz"
+          if pg_dump -Fp --no-owner --no-acl | gzip > "$${FILE}"; then
+            echo "[db-backup] Created backup: $${FILE}"
+            find /backups -name "eoffice_*.sql.gz" -type f -mtime +$${BACKUP_RETENTION_DAYS} -delete
+          else
+            echo "[db-backup] Backup failed at $${TS}"
+          fi
+          sleep $${BACKUP_INTERVAL_SECONDS}
+        done
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: eoffice-be-dotnet
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${DB_NAME:-eoffice};Username=${DB_USERNAME:-postgres};Password=${DB_PASSWORD:-postgres}
+      Jwt__Issuer: eoffice-be
+      Jwt__SecretKey: ${JWT_SECRET:-eoffice-be-jwt-secret-fixed-for-all-environments-2026}
+      Jwt__AccessTokenMinutes: 15
+      Jwt__RefreshTokenDays: 30
+      Jwt__CookieName: refresh_token
+      Jwt__CookiePath: /api/v1/auth
+      Cors__AllowedOrigins: "http://localhost:5173,http://127.0.0.1:5173,https://hnamofficial.id.vn,https://api.hnamofficial.id.vn"
+      Storage__BasePath: /app/uploads
+    ports:
+      - "${PORT:-8080}:8080"
+    volumes:
+      - ./uploads:/app/uploads
+    networks:
+      - eoffice-dotnet-net
+
+volumes:
+  eoffice_dotnet_pgdata:
+
+networks:
+  eoffice-dotnet-net:
+    driver: bridge

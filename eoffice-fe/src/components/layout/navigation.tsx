@@ -1,0 +1,17 @@
+export const pageTitles: Record<string, string> = {
+  vanBan: 'Quản lý văn bản',
+  duyet: 'Phê duyệt văn bản',
+  phatHanh: 'Phát hành văn bản',
+  'van-ban-da-phat-hanh': 'Văn bản đã phát hành',
+  traCuu: 'Tra cứu văn bản',
+  danhMuc: 'Quản lý danh mục',
+  auditLogs: 'Nhật ký thao tác (Audit Logs)',
+  quanTri: 'Quản trị người dùng & hệ thống',
+  'dictionary-items': 'Danh mục hệ thống',
+  'change-history': 'Lịch sử thay đổi dữ liệu',
+  'document-books': 'Sổ văn bản và cấp số',
+  'file-storage': 'Kho lưu trữ file',
+  'admin/users': 'Chi tiết người dùng',
+  'documents': 'Thao tác workflow văn bản',
+  'system-health': 'Sức khỏe hệ thống',
+}
