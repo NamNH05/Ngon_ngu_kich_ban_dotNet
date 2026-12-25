@@ -28,6 +28,8 @@ public class EOfficeDbContext : DbContext
     public DbSet<PkiUserKeystore> PkiUserKeystores => Set<PkiUserKeystore>();
     public DbSet<UserAuditLog> UserAuditLogs => Set<UserAuditLog>();
     public DbSet<ChangeHistoryLog> ChangeHistoryLogs => Set<ChangeHistoryLog>();
+    public DbSet<ChatSession> ChatSessions => Set<ChatSession>();
+    public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

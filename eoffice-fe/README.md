@@ -35,6 +35,10 @@
 - **Mô-đun hóa tối ưu (Clean Code):**
   - Toàn bộ các trang nghiệp vụ lớn (>800 dòng) được phân tách thành các component con và tab nhỏ gọn (<450 dòng/file).
   - Tích hợp Tailwind CSS cục bộ kèm PostCSS, đóng gói tĩnh qua Vite, loại bỏ hoàn toàn CDN bên ngoài và siết chặt bảo mật CSP (`Content-Security-Policy`).
+- **Trợ lý AI eOffice (Chatbot nội bộ)**:
+  - Tích hợp nút nổi **"Trợ lý AI"** trên toàn bộ giao diện chính (`ChatWidget`).
+  - Hỗ trợ **câu hỏi gợi ý theo vai trò**, tra cứu văn bản chờ xử lý/dự thảo/phát hành theo đúng phân quyền JWT, trích dẫn thẻ văn bản bấm mở thẳng `/documents/:id`, và lưu lịch sử hội thoại theo phiên.
+  - Kết nối Backend `.NET 8` (`eoffice-be-dotnet`) sử dụng **Ollama Local AI (`qwen2.5:1.5b`)** kèm cơ chế fallback tra cứu DB tức thì.
 - **Hỗ trợ chế độ Mock Service Worker (MSW v2):**
   - Cho phép chạy toàn bộ luồng nghiệp vụ độc lập mà không phụ thuộc vào Backend khi cần kiểm thử nhanh.
 
@@ -70,9 +74,11 @@ eoffice-fe/
 │   │   ├── fileStorage.api.ts    # API Kho tệp tin và tải lên đa nguồn
 │   │   ├── orgNodes.api.ts       # API Cây tổ chức đơn vị
 │   │   ├── admin.api.ts          # API Quản trị tài khoản và hạ tầng Root CA PKI
+│   │   ├── chat.api.ts           # API Chatbot AI nội bộ, gợi ý câu hỏi & lịch sử phiên
 │   │   └── types.ts              # Hệ thống kiểu dữ liệu TypeScript dùng chung
 │   ├── components/               # Các thành phần giao diện tái sử dụng
 │   │   ├── administration/       # Tab & modal quản trị (Tài khoản, Đơn vị, Sổ văn bản, PKI)
+│   │   ├── chat/                 # Widget Chatbot AI (ChatWidget) kèm câu hỏi gợi ý
 │   │   ├── common/               # UI dùng chung (Pagination, Modal, ErrorBoundary)
 │   │   ├── documents/            # Modal & Tab nghiệp vụ văn bản (Dự thảo, Ký nháy, Chi tiết)
 │   │   ├── layout/               # Layout chính, Sidebar điều hướng, Header
@@ -106,12 +112,13 @@ eoffice-fe/
 npm install
 ```
 
-### 2. Chạy môi trường Local (Kết nối Backend local:8080)
+### 2. Chạy môi trường Local (Kết nối Backend .NET 8 cổng 8080)
 ```bash
 npm run dev
 ```
-- Ứng dụng chạy tại: `http://localhost:5173`
-- Các request `/api/v1/*` được chuyển tiếp (proxy) ngầm định sang `http://localhost:8080`.
+- Ứng dụng chạy cố định tại cổng **`5173`** (`http://localhost:5173` và domain tunnel `https://hnamofficial.id.vn`).
+- Các request `/api/v1/*` được chuyển tiếp (proxy) sang `http://localhost:8080` (`eoffice-be-dotnet`, domain tunnel `https://api.hnamofficial.id.vn`).
+- `vite.config.ts` đã cấu hình `host: true`, `strictPort: true` và `allowedHosts: ['hnamofficial.id.vn', 'localhost', '127.0.0.1']` để chạy qua Cloudflare Tunnel.
 
 ### 3. Chạy môi trường Staging (Kết nối Backend máy chủ Staging)
 ```bash

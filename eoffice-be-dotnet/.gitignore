@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+.vscode/
+uploads/*
+!uploads/.gitkeep
+backups/*.sql
+backups/*.sql.gz
+!backups/.gitkeep
+*.user
+*.suo

@@ -78,6 +78,9 @@ services:
       Jwt__CookiePath: /api/v1/auth
       Cors__AllowedOrigins: "http://localhost:5173,http://127.0.0.1:5173,https://hnamofficial.id.vn,https://api.hnamofficial.id.vn"
       Storage__BasePath: /app/uploads
+      Ai__Enabled: "true"
+      Ai__OllamaUrl: http://ollama:11434
+      Ai__Model: qwen2.5:1.5b
     ports:
       - "${PORT:-8080}:8080"
     volumes:
@@ -85,8 +88,21 @@ services:
     networks:
       - eoffice-dotnet-net
 
+  ollama:
+    image: ollama/ollama:latest
+    container_name: eoffice-dotnet-ollama
+    restart: unless-stopped
+    mem_limit: 2g
+    environment:
+      OLLAMA_KEEP_ALIVE: 5m
+    volumes:
+      - eoffice_dotnet_ollama:/root/.ollama
+    networks:
+      - eoffice-dotnet-net
+
 volumes:
   eoffice_dotnet_pgdata:
+  eoffice_dotnet_ollama:
 
 networks:
   eoffice-dotnet-net:

@@ -19,6 +19,7 @@ builder.Services.AddControllers()
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddHttpClient();
 
 var connStr = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Missing ConnectionStrings:DefaultConnection");
@@ -28,6 +29,7 @@ builder.Services.AddSingleton<JwtService>();
 builder.Services.AddScoped<CurrentUserService>();
 builder.Services.AddScoped<PermissionService>();
 builder.Services.AddScoped<AuditLogService>();
+builder.Services.AddScoped<ChatService>();
 
 var jwtSection = builder.Configuration.GetSection("Jwt");
 var issuer = jwtSection["Issuer"] ?? "eoffice-be";

@@ -8,6 +8,7 @@ import CompleteProfileModal from '../common/CompleteProfileModal'
 import ForceChangePasswordModal from '../common/ForceChangePasswordModal'
 import SessionExpiredHandler from '../common/SessionExpiredHandler'
 import PageLoadingSpinner from '../common/PageLoadingSpinner'
+import ChatWidget from '../chat/ChatWidget'
 import { toast } from '../common/toast'
 
 // Render khung giao diện chính và lắng nghe sự kiện báo lỗi phân quyền toàn cục
@@ -62,6 +63,7 @@ export default function MainLayout() {
       </div>
       <CompleteProfileModal />
       <ForceChangePasswordModal />
+      <ChatWidget />
     </div>
   )
 }
